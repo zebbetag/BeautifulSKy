@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Luz de Escarcha</title>
 <meta name="claude:search" content="Juego 3D de navegador estilo pixel art low poly, inspirado en juegos de exploración tranquila. Un gatito o conejito recorre una isla nevada con el mar congelado y reflejante, se cambia de ropa en un vestidor y cruza portales. El primer portal lleva a un bosque nocturno cálido de árboles gigantes con un lago serpenteante, velas para encender, lámparas como moneda y un barco de remos.">
+<meta name="theme-color" content="#1c1d33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Escarcha">
+<link rel="icon" id="favi" href="data:,">
+<link rel="apple-touch-icon" id="appleIcon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +80,7 @@ body.closet #touch,body.closet #prompt,body.closet #help,body.closet #tools{disp
 <canvas id="c"></canvas>
 <div id="labels"></div>
 <div id="hud">
-  <div id="place"><b id="placeName">Luz de Escarcha</b><span id="placeSub"></span></div>
+  <div id="place"><b id="placeName">Luz de Escarcha</b><span id="placeSub"></span><div id="np"><svg viewBox="0 0 8 10"><path fill="currentColor" d="M4 0h3v1H5v6H4zM1 6h3v3H1z"/></svg><span id="npTxt"></span></div></div>
   <div class="rcol"><div id="wallet">
     <div class="w" id="wFire" title="Fueguitos: junta 10 para formar una lámpara">
       <svg viewBox="0 0 10 10"><path fill="#ff9a3c" d="M4 0h2v2h1v1h1v3h1v3H8v1H2V9H1V6h1V3h1V2h1z"/><path fill="#ffd36b" d="M4 4h2v1h1v3H3V5h1z"/><path fill="#fff6d0" d="M4 6h2v2H4z"/></svg>
@@ -84,7 +91,7 @@ body.closet #touch,body.closet #prompt,body.closet #help,body.closet #tools{disp
       <span id="lampTxt">0</span>
     </div>
   </div>
-  <div id="tools"><button id="bHelp">Ayuda</button><button id="bSound">Sonido: sí</button><button id="bPix">Píxel ×3</button></div></div>
+  <div id="tools"><button id="bMenu">Menú</button><button id="bHelp">Ayuda</button></div></div>
 </div>
 
 <div id="help">
@@ -93,7 +100,7 @@ body.closet #touch,body.closet #prompt,body.closet #help,body.closet #tools{disp
   <div class="konly"><p><kbd>W A S D</kbd> caminar · <kbd>Shift</kbd> correr</p>
   <p><kbd>Espacio</kbd> saltar · con capa, vuelve a pulsar para volar y mantén para planear</p>
   <p><kbd>E</kbd> acción: vestidor, velas, barco</p>
-  <p><kbd>F</kbd> tocar instrumento · <kbd>1</kbd>–<kbd>8</kbd> notas</p>
+  <p><kbd>F</kbd> tocar instrumento · <kbd>1</kbd>–<kbd>8</kbd> notas · <kbd>M</kbd> música</p>
   <p>Arrastra con el ratón para girar la cámara, rueda para acercar.</p>
   <h4 style="margin-top:10px">En el barco</h4>
   <p><kbd>A</kbd> remo izquierdo · <kbd>D</kbd> remo derecho · <kbd>W</kbd> ambos remos · <kbd>S</kbd> frenar · <kbd>E</kbd> bajar</p>
@@ -182,10 +189,50 @@ body.touch #prompt{bottom:calc(var(--tb)*2.6 + 40px + var(--sb))}
 <div id="start"><div class="card">
   <h1>Luz de Escarcha</h1>
   <p>Un pequeño viajero despierta en una isla nevada rodeada de mar congelado. Vístete a tu gusto, cruza el portal del bosque y enciende velas para formar lámparas.</p>
-  <button id="go" disabled>Cargando…</button>
+  <div class="sbtns"><button id="go" disabled>Cargando…</button><button id="goMenu">Descargar e instalar</button></div>
   <small>Teclado y ratón, o controles táctiles en móvil. Pulsa «Ayuda» en el juego para ver los controles.</small>
   <div id="err">No se pudo iniciar WebGL en este navegador.</div>
 </div></div>
+<style>
+#np{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:4px;opacity:0;transition:opacity .8s;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+#np.on{opacity:.95}#np svg{width:10px;height:12px;shape-rendering:crispEdges}
+.sbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#goMenu{background:rgba(255,255,255,.75);color:var(--ink);border:0;border-radius:6px;padding:14px 20px;font-size:18px;min-height:54px}
+#menuBg{position:fixed;inset:0;background:rgba(13,15,28,.45);display:none;z-index:19}
+#menu{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:8px;padding:16px 18px;display:none;z-index:20;box-shadow:0 6px 0 rgba(0,0,0,.28)}
+body.menuopen #menu,body.menuopen #menuBg{display:block}
+body.menuopen #touch,body.menuopen #prompt,body.menuopen #help{display:none!important}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.mh h2{margin:0;font-size:26px}
+#menu h3{font-size:16px;margin:16px 0 8px;color:#5b4a6a}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.mb{background:#efe4d3;color:var(--ink);border:0;border-radius:5px;padding:10px 13px;min-height:44px;font-size:15px}
+.mb.pri{background:var(--ink);color:var(--paper)}
+.mb:focus-visible{outline:3px solid #6fa8dc;outline-offset:2px}
+.npc{background:#fff;border:2px solid #eadfcd;border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.npc small{display:block;color:#7a6a80;font-size:13px}.npc b{font-size:18px;font-weight:600}
+.vol{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}.vol input{flex:1;accent-color:#c98a4b;height:28px}
+.msg{font-size:14px;color:#6b4a35;min-height:1em;margin:8px 0 0}
+.how{display:grid;gap:8px;margin-top:10px}
+.how div{background:#fff;border:2px solid #eadfcd;border-radius:6px;padding:9px 12px;font-size:14px}
+.how div.me{border-color:var(--ink)}
+.how b{display:block;font-size:15px;margin-bottom:2px}.how em{font-style:normal;font-size:12px;background:var(--ink);color:var(--paper);border-radius:3px;padding:1px 6px;margin-left:6px}
+.note{font-size:13px;color:#7a6a80;margin:10px 0 0}
+</style>
+<div id="menuBg"></div>
+<div id="menu" role="dialog" aria-label="Menú">
+  <div class="mh"><h2>Menú</h2><button class="mb pri" id="mClose">Cerrar</button></div>
+  <h3>Música</h3>
+  <div class="npc"><small>Sonando ahora</small><b id="npName">Se inicia al comenzar</b><small id="npZone"></small></div>
+  <div class="row"><button class="mb" id="bMusic">Música: sí</button><button class="mb" id="bNext">Siguiente canción</button></div>
+  <label class="vol">Volumen <input type="range" id="vol" min="0" max="100" value="60"></label>
+  <h3>Ajustes</h3>
+  <div class="row"><button class="mb" id="bSound">Efectos: sí</button><button class="mb" id="bPix">Píxel ×3</button><button class="mb" id="bHelp2">Ver controles</button></div>
+  <h3>Descargar e instalar</h3>
+  <div class="row"><button class="mb pri" id="bInstall" hidden>Instalar app</button><button class="mb pri" id="bDesk" hidden>Instalar en esta computadora</button><button class="mb" id="bDl">Descargar juego (.html)</button></div>
+  <p class="msg" id="dlMsg"></p>
+  <div class="how" id="how"></div>
+  <p class="note">El juego descarga sus gráficos 3D de internet al abrirse, así que necesita conexión. Tu progreso se guarda en cada navegador por separado.</p>
+</div>
 <div id="fade"></div>
 
 <script type="importmap">
@@ -195,6 +242,7 @@ body.touch #prompt{bottom:calc(var(--tb)*2.6 + 40px + var(--sb))}
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+let SRC=null;try{SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML}catch(e){}
 
 const $=s=>document.querySelector(s);
 const V3=THREE.Vector3, Col=THREE.Color;
@@ -754,7 +802,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','ar
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function press(k){
- if(k==='h'){toggleHelp();return}if(k==='m'){toggleSound();return}if(k==='p'){cyclePix();return}
+ if(k==='h'){toggleHelp();return}if(k==='m'){toggleMusic();return}if(menuOn){if(k==='escape')closeMenu();return}if(k==='p'){cyclePix();return}
  if(closetOn){if(k==='escape'||k==='e')closeCloset();return}
  if(P.boat){if(k==='a'||k==='arrowleft')stroke('L');else if(k==='d'||k==='arrowright')stroke('R');else if(k==='w'||k==='arrowup')stroke('both');else if(k==='s'||k==='arrowdown')stroke('back');else if(k==='e')action();return}
  if(k===' ')P.jumpQ=true;if(k==='e')action();if(k==='f')playInst();if(k>='1'&&k<='8')playInst(+k-1)}
@@ -779,9 +827,9 @@ $('#prompt').addEventListener('click',()=>{if(started&&!closetOn)action()});
  const tb=(sel,dn,upf)=>{const b=$(sel);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)dn()});b.addEventListener('pointerup',()=>upf&&upf());b.addEventListener('pointercancel',()=>upf&&upf())};
  tb('#tJump',()=>{P.jumpQ=true;keys[' ']=true},()=>{keys[' ']=false});tb('#tAct',()=>closetOn?closeCloset():action());tb('#tPlay',()=>playInst());tb('#tRowL',()=>stroke('L'));tb('#tRowR',()=>stroke('R'));tb('#tRowB',()=>stroke('both'));tb('#tRowS',()=>stroke('back'))}
 function toggleHelp(){const h=$('#help');h.style.display=h.style.display==='block'?'none':'block'}
-function toggleSound(){sfx.setOn(!sfx.on);$('#bSound').textContent='Sonido: '+(sfx.on?'sí':'no')}
+function toggleSound(){sfx.setOn(!sfx.on);SET.fx=sfx.on;saveSet();$('#bSound').textContent='Efectos: '+(sfx.on?'sí':'no')}
 function cyclePix(){PIX=PIX===3?4:PIX===4?2:PIX===2?1:3;resize();$('#bPix').textContent=PIX===1?'Píxel: no':'Píxel ×'+PIX;toast(PIX===1?'Resolución completa':'Tamaño de píxel ×'+PIX)}
-$('#bHelp').onclick=toggleHelp;$('#bSound').onclick=toggleSound;$('#bPix').onclick=cyclePix;
+$('#bHelp').onclick=toggleHelp;$('#bSound').onclick=toggleSound;$('#bPix').onclick=cyclePix;$('#bHelp2').onclick=()=>{closeMenu();toggleHelp()};
 
 /* ================= WORLD SWITCH ================= */
 const worlds={};let W=null,fading=false,clock=0;
@@ -789,12 +837,12 @@ function getWorld(n){return worlds[n]||(worlds[n]=n==='lobby'?buildLobby():build
 async function travel(n,spawnKey){if(fading)return;fading=true;$('#fade').classList.add('on');sfx.whoosh();await wait(750);enterWorld(n,spawnKey);resize();await wait(250);$('#fade').classList.remove('on');fading=false;bigTitle(W.title,W.sub)}
 function enterWorld(n,spawnKey){if(P.boat)leaveBoat({x:0,z:0});W=getWorld(n);for(const f of FIRE.splice(0)){f.sp.parent&&f.sp.parent.remove(f.sp)}W.scene.add(P.c.root);const sp=spawnKey==='fromForest'&&W.forestSpawn?W.forestSpawn:W.spawn;P.pos.set(sp.x,W.heightAt(sp.x,sp.z),sp.z);P.face=sp.face;P.vel.set(0,0,0);P.vy=0;cam.yaw=sp.face+Math.PI;cam.pitch=.3;
  W.onEnter();P.c.candle.visible=W.name==='forest';$('#placeName').textContent=W.title;if(W.name==='lobby')$('#placeSub').textContent='Isla nevada · 3 portales';
- const lab=$('#labels');lab.innerHTML='';for(const l of W.labels)lab.appendChild(l.el);sfx.ambient(W.amb);snapCam=true}
+ const lab=$('#labels');lab.innerHTML='';for(const l of W.labels)lab.appendChild(l.el);sfx.ambient(W.amb);if(started)music.play(W.amb);snapCam=true}
 
 /* ================= UPDATE ================= */
 const _f=new V3(),_r=new V3();
 function updPlayer(dt,t){
- if(closetOn){P.vel.set(0,0,0);animChar(P.c,{speed:0},dt,t);placeChar();return}
+ if(closetOn||menuOn){P.vel.set(0,0,0);animChar(P.c,{speed:0},dt,t);placeChar();return}
  if(P.boat){updBoat(dt,t);animChar(P.c,{seated:true,row:Math.max(Math.abs(P.boat.an.L),Math.abs(P.boat.an.R))},dt,t);placeChar();return}
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,iz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+joy.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
  _f.set(-Math.sin(cam.yaw),0,-Math.cos(cam.yaw));_r.set(Math.cos(cam.yaw),0,-Math.sin(cam.yaw));
@@ -815,7 +863,7 @@ function updPlayer(dt,t){
  if(P.swim&&Math.random()<dt*3)spawnRipple(P.pos.x,P.pos.z)}
 function spawnFlutter(){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:SPARK_TEX,color:'#fff2c0',blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));sp.scale.setScalar(.3);sp.position.copy(P.pos).add(new V3((Math.random()-.5),.7,(Math.random()-.5)));W.scene.add(sp);NOTES.push({sp,t:.4,dx:(Math.random()-.5)})}
 function placeChar(){const r=P.c.root;r.position.copy(P.pos);if(P.swim)r.position.y=-.95;r.rotation.y=P.face}
-function updInteract(){if(closetOn||fading){curAct=null;$('#prompt').style.display='none';return}
+function updInteract(){if(closetOn||menuOn||fading){curAct=null;$('#prompt').style.display='none';return}
  let best=null,bd=1e9;for(const it of W.inter){if(!it.ok())continue;const d=Math.hypot(it.pos.x-P.pos.x,it.pos.z-P.pos.z);if(d<it.r&&d<bd){bd=d;best={label:it.label(),act:it.act}}}
  if(W.name==='forest'){if(P.boat){if(!best||!best.label.startsWith('Encender')){const lp=findLand(P.pos.x,P.pos.z);if(lp)best={label:'Bajar del barco',act:()=>leaveBoat(lp)}}}
   else if(!best&&P.ground&&W.waterH(P.pos.x,P.pos.z)>-.6){const nearW=findWater(P.pos.x,P.pos.z);if(nearW){if(S.look.instrumentos==='barco')best={label:'Subir al barco',act:()=>boardBoat(nearW)};else if(Math.hypot(P.pos.x-W.LAKE.x,P.pos.z-W.LAKE.z)>60&&P.pos.z>30)best={label:'Equipar el barco (baúl)',act:()=>openCloset('instrumentos')}}}}
@@ -836,12 +884,131 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
   for(const g of allGlows)g.mat.uniforms.uTime.value=clock;updCamera(dt);updInteract();updLabels();renderer.shadowMap.needsUpdate=true;renderer.render(W.scene,camera)}
  requestAnimationFrame(frame)}
 
+
+/* ================= SETTINGS ================= */
+let SET={music:true,vol:.6,fx:true};try{Object.assign(SET,JSON.parse(localStorage.getItem('luz_escarcha_set')||'{}'))}catch(e){}
+function saveSet(){try{localStorage.setItem('luz_escarcha_set',JSON.stringify(SET))}catch(e){}}
+
+/* ================= MUSIC (original pieces, synthesized live) ================= */
+const SCALES={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],lydian:[0,2,4,6,7,9,11],mixo:[0,2,4,5,7,9,10]};
+const PLAYLISTS={
+ lobby:{zone:'Isla de Escarcha',songs:[
+  {name:'Copos lentos',bpm:64,root:62,scale:'major',prog:[0,5,3,4],lead:'celesta',lead2:'flute',arp:'harp',seed:3},
+  {name:'Mar dormido',bpm:56,root:57,scale:'minor',prog:[0,5,2,6],lead:'piano',lead2:'celesta',arp:'bell',seed:8},
+  {name:'Aurora sobre el hielo',bpm:68,root:65,scale:'lydian',prog:[0,1,5,4],lead:'flute',lead2:'celesta',arp:'celesta',seed:21},
+  {name:'Plaza de los portales',bpm:60,root:60,scale:'major',penta:true,prog:[3,0,4,5],lead:'bell',lead2:'piano',arp:'piano',seed:5}]},
+ forest:{zone:'Bosque de los Gigantes',songs:[
+  {name:'Raíces antiguas',bpm:60,root:64,scale:'dorian',prog:[0,3,0,6],lead:'flute',lead2:'kalimba',arp:'harp',seed:11},
+  {name:'Velas en el agua',bpm:54,root:60,scale:'major',penta:true,prog:[3,0,4,5],lead:'piano',lead2:'flute',arp:'harp',seed:17},
+  {name:'Luciérnagas',bpm:72,root:67,scale:'mixo',penta:true,prog:[0,6,3,0],lead:'kalimba',lead2:'flute',arp:'kalimba',seed:29},
+  {name:'Bajo los gigantes',bpm:58,root:62,scale:'minor',prog:[0,3,5,4],lead:'flute',lead2:'piano',arp:'harp',seed:33}]}};
+const PATS=[[[0,1.5],[1.5,.5],[2,2]],[[0,1],[1,1],[2,2]],[[0,3],[3,1]],[[0,.5],[.5,.5],[1,1],[2,1],[3,1]],[[0,2],[2,2]],[[1,1],[2,1],[3,1]],[[0,1],[1,.5],[1.5,.5],[2,2]]];
+function compose(def){
+ let sd=def.seed*7919+13;const r=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+ const sc=SCALES[def.scale],M=(base,i)=>base+sc[((i%7)+7)%7]+12*Math.floor(i/7),ch=bar=>def.prog[bar%def.prog.length];
+ const ev=[],E=(b,d,m,i,v)=>ev.push({b,d,m,i,v});
+ let cur=4+Math.floor(r()*3);
+ const phrase=(bar0,n)=>{const out=[];for(let k=0;k<n;k++){const bar=bar0+k,c=ch(bar),tones=[c,c+2,c+4,c+7,c+9,c+11,c-3,c-5].filter(x=>x>=1&&x<=12),last=k===n-1;
+  const pat=last?(r()<.5?[[0,1],[1,1],[2,2]]:[[0,2],[2,2]]):PATS[Math.floor(r()*PATS.length)];
+  pat.forEach(([st,d],j)=>{const end=last&&j===pat.length-1;
+   if(end){cur=[c,c+7].reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a)}
+   else if(j===0||st===2){let best=tones[0];for(const t of tones)if(Math.abs(t-cur)+r()*1.6<Math.abs(best-cur))best=t;cur=best}
+   else{cur+=[-2,-1,-1,1,1,2][Math.floor(r()*6)];cur=Math.max(1,Math.min(12,cur));if(def.penta){const dg=((cur%7)+7)%7;if(dg===3||dg===6)cur+=r()<.5?-1:1}}
+   out.push([bar*4+st,d,cur])})}return out};
+ const shift=(a,beats)=>a.map(n=>[n[0]+beats,n[1],n[2]]);
+ const A=phrase(4,4),A2=shift(A.filter(n=>n[0]<24),16).concat(phrase(10,2)),B=phrase(12,4),B2=phrase(16,4);
+ const lead=[...A,...A2,...B,...B2,...shift(A,64),...shift(A2,64)];
+ for(const[b,d,i]of lead){const bar=b/4|0,inB=bar>=12&&bar<20;E(b,d*.95,M(def.root,i),inB?def.lead2:def.lead,inB?.8:.9);if(bar>=20)E(b,d*.9,M(def.root,i+7),'bell',.3)}
+ for(let bar=0;bar<32;bar++){const c=ch(bar);for(const o of [0,2,4])E(bar*4,bar===31?8:4.15,M(def.root-12,c+o),'pad',.8);
+  if(bar>=2&&bar<31){E(bar*4,2.6,M(def.root-24,c),'bass',.8);if(bar%2)E(bar*4+2,1.6,M(def.root-24,c+4),'bass',.5)}
+  const sparse=bar<4||bar>=28,offs=bar>=12&&bar<20?[0,4,7,9,11,9,7,4]:[0,2,4,7,4,2,4,7];
+  if(sparse){[0,2,4,7].forEach((o,k)=>E(bar*4+k,1.2,M(def.root-12,c+o),def.arp,.45))}else offs.forEach((o,k)=>E(bar*4+k*.5,.9,M(def.root-12,c+o),def.arp,k%4===0?.55:.38))}
+ E(124,5,M(def.root,7),'celesta',.6);
+ ev.sort((a,b)=>a.b-b.b);return{def,ev,beats:132}}
+const music={ctx:null,out:null,rev:null,dry:null,list:null,key:null,idx:0,song:null,t0:0,ptr:0,timer:null,
+ init(){if(this.ctx||!sfx.ctx)return;const C=this.ctx=sfx.ctx;this.out=C.createGain();this.out.gain.value=SET.music?SET.vol:0;this.out.connect(C.destination);
+  const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.connect(this.out);
+  this.dry=C.createGain();this.dry.gain.value=.75;this.dry.connect(lp);
+  const cv=C.createConvolver(),len=C.sampleRate*3.4|0,ir=C.createBuffer(2,len,C.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}cv.buffer=ir;
+  const wet=C.createGain();wet.gain.value=.5;cv.connect(wet);wet.connect(lp);this.rev=cv;
+  this.bus=C.createGain();this.bus.connect(this.dry);this.bus.connect(cv);
+  this.timer=setInterval(()=>this.tick(),90)},
+ play(key){if(!this.ctx)this.init();if(!this.ctx||this.key===key)return;const first=!this.key;this.key=key;this.list=PLAYLISTS[key];
+  const C=this.ctx,g=this.bus.gain;g.cancelScheduledValues(C.currentTime);g.setValueAtTime(g.value,C.currentTime);g.linearRampToValueAtTime(0,C.currentTime+(first?.01:1));
+  clearTimeout(this.sw);this.sw=setTimeout(()=>{this.idx=Math.floor(Math.random()*this.list.songs.length);this.start();g.cancelScheduledValues(C.currentTime);g.setValueAtTime(0,C.currentTime);g.linearRampToValueAtTime(1,C.currentTime+2)},first?50:1100)},
+ start(){this.song=compose(this.list.songs[this.idx]);this.t0=this.ctx.currentTime+.4;this.ptr=0;showNP(this.song.def.name,this.list.zone)},
+ next(){if(!this.song)return;const C=this.ctx,g=this.bus.gain;g.cancelScheduledValues(C.currentTime);g.setValueAtTime(g.value,C.currentTime);g.linearRampToValueAtTime(0,C.currentTime+.6);clearTimeout(this.sw);
+  this.sw=setTimeout(()=>{this.idx=(this.idx+1)%this.list.songs.length;this.start();g.cancelScheduledValues(C.currentTime);g.setValueAtTime(0,C.currentTime);g.linearRampToValueAtTime(1,C.currentTime+1.2)},650)},
+ tick(){const s=this.song;if(!s)return;const C=this.ctx,spb=60/s.def.bpm,ahead=C.currentTime+(document.hidden?2.5:.6);
+  while(this.ptr<s.ev.length&&this.t0+s.ev[this.ptr].b*spb<ahead){const e=s.ev[this.ptr++];const t=this.t0+e.b*spb;if(t>=C.currentTime-.05)this.note(e.i,e.m,Math.max(t,C.currentTime),e.d*spb,e.v)}
+  if(this.ptr>=s.ev.length&&C.currentTime>this.t0+s.beats*spb+1.5){this.idx=(this.idx+1)%this.list.songs.length;this.start()}},
+ note(inst,m,t,dur,v){const C=this.ctx,f=440*Math.pow(2,(m-69)/12),g=C.createGain();g.connect(this.bus);
+  const osc=(type,fr,det=0)=>{const o=C.createOscillator();o.type=type;o.frequency.value=fr;o.detune.value=det;return o};
+  const env=(a,peak,decay,hold=0)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);if(hold)g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+decay);return a+hold+decay};
+  let len,os=[];
+  switch(inst){
+   case 'pad':{const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(g);const a=osc('sawtooth',f,-7),b=osc('sawtooth',f,7),c=osc('triangle',f/2);[a,b,c].forEach(o=>o.connect(lp));os=[a,b,c];len=env(1.6,.018*v,2.2,Math.max(0,dur-1.6));break}
+   case 'bass':{const a=osc('sine',f),b=osc('triangle',f);const bg=C.createGain();bg.gain.value=.3;b.connect(bg);bg.connect(g);a.connect(g);os=[a,b];len=env(.03,.11*v,Math.max(.8,dur));break}
+   case 'celesta':{const a=osc('sine',f*2),b=osc('sine',f*8);const bg=C.createGain();bg.gain.value=.18;b.connect(bg);bg.connect(g);a.connect(g);os=[a,b];len=env(.004,.06*v,2.4);break}
+   case 'bell':{const a=osc('sine',f*2),b=osc('sine',f*5.4);const bg=C.createGain();bg.gain.value=.25;b.connect(bg);bg.connect(g);a.connect(g);os=[a,b];len=env(.003,.045*v,1.6);break}
+   case 'piano':{const a=osc('triangle',f),b=osc('sine',f*2);const bg=C.createGain();bg.gain.value=.35;b.connect(bg);bg.connect(g);a.connect(g);os=[a,b];len=env(.006,.085*v,Math.max(1.4,dur*1.2));break}
+   case 'harp':{const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(g);const a=osc('triangle',f);a.connect(lp);os=[a];len=env(.004,.055*v,1.7);break}
+   case 'kalimba':{const a=osc('sine',f*2),b=osc('sine',f*11.8);const bg=C.createGain();bg.gain.value=.12;b.connect(bg);bg.connect(g);a.connect(g);os=[a,b];len=env(.003,.07*v,1.1);break}
+   case 'flute':{const a=osc('sine',f*2),l=osc('sine',5.2),lg=C.createGain();lg.gain.value=f*.012;l.connect(lg);lg.connect(a.frequency);a.connect(g);os=[a,l];len=env(.12,.055*v,.45,Math.max(0,dur-.2));break}
+   default:{const a=osc('sine',f);a.connect(g);os=[a];len=env(.01,.05*v,1)}}
+  for(const o of os){o.start(t);o.stop(t+len+.1)}setTimeout(()=>{try{g.disconnect()}catch(e){}},(t-C.currentTime+len+.3)*1000)},
+ setVol(){if(!this.out)return;const C=this.ctx;this.out.gain.setTargetAtTime(SET.music?SET.vol:0,C.currentTime,.15)}};
+let npT=0;
+function showNP(name,zone){$('#npName').textContent=name;$('#npZone').textContent=zone+' · se repite la lista al terminar';$('#npTxt').textContent=name;const e=$('#np');e.classList.add('on');clearTimeout(npT);npT=setTimeout(()=>e.classList.remove('on'),6000)}
+function toggleMusic(){SET.music=!SET.music;saveSet();music.setVol();$('#bMusic').textContent='Música: '+(SET.music?'sí':'no');toast(SET.music?'Música activada':'Música en silencio')}
+$('#bMusic').onclick=toggleMusic;$('#bNext').onclick=()=>{if(!music.song){$('#dlMsg').textContent='';toast('La música empieza al pulsar Comenzar.');return}music.next()};
+$('#vol').value=Math.round(SET.vol*100);$('#vol').addEventListener('input',e=>{SET.vol=e.target.value/100;saveSet();music.setVol()});
+$('#bMusic').textContent='Música: '+(SET.music?'sí':'no');$('#bSound').textContent='Efectos: '+(SET.fx?'sí':'no');
+
+/* ================= MENU, DOWNLOAD, INSTALL ================= */
+let menuOn=false;
+function openMenu(){menuOn=true;document.body.classList.add('menuopen');$('#dlMsg').textContent='';refreshInstall();setTimeout(()=>$('#mClose').focus(),30)}
+function closeMenu(){menuOn=false;document.body.classList.remove('menuopen')}
+$('#bMenu').onclick=openMenu;$('#goMenu').onclick=openMenu;$('#mClose').onclick=closeMenu;$('#menuBg').onclick=closeMenu;
+function drawIcon(n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ const g=x.createLinearGradient(0,0,0,n);g.addColorStop(0,'#2b2f5e');g.addColorStop(1,'#6c5a9e');x.fillStyle=g;x.fillRect(0,0,n,n);
+ const map=['................','..W..........W..','.WPW........WPW.','.WPPW......WPPW.','.WWWWWWWWWWWWWW.','WWWWWWWWWWWWWWWW','WWWKKWWWWWWKKWWW','WWWKBWWWWWWKBWWW','WWWKBWWWWWWKBWWW','WRRWWWWWWWWWWRRW','WWWWWWWKKWWWWWWW','.WWWWWWWWWWWWWW.','..WWWWWWWWWWWW..','................'];
+ const C={W:'#f3eff0',P:'#f2b3c0',K:'#2c3550',B:'#6fb4e2',R:'#f4a6b8'},u=n/20,ox=u*2,oy=u*4;
+ [[2,2],[17,3],[15,1],[4,17],[16,17],[9,1]].forEach(([a,b])=>{x.fillStyle='#ffffff';x.fillRect(a*u,b*u,u,u)});
+ map.forEach((row,j)=>[...row].forEach((ch,i)=>{if(C[ch]){x.fillStyle=C[ch];x.fillRect(Math.round(ox+i*u),Math.round(oy+j*u),Math.ceil(u),Math.ceil(u))}}));
+ return c.toDataURL('image/png')}
+const ICON192=drawIcon(192),ICON512=drawIcon(512);
+$('#favi').href=drawIcon(64);$('#appleIcon').href=drawIcon(180);
+try{const start=location.href.split('#')[0];if(/^https?:/.test(start)){const man={name:'Luz de Escarcha',short_name:'Escarcha',start_url:start,scope:start.replace(/[^/]*$/,''),display:'standalone',orientation:'any',background_color:'#1c1d33',theme_color:'#1c1d33',icons:[{src:ICON192,sizes:'192x192',type:'image/png'},{src:ICON512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l)}}catch(e){}
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#bInstall').hidden=false});
+addEventListener('appinstalled',()=>{bip=null;$('#bInstall').hidden=true;$('#dlMsg').textContent='¡Listo! El juego quedó instalado.'});
+$('#bInstall').onclick=async()=>{if(!bip)return;bip.prompt();try{const r=await bip.userChoice;$('#dlMsg').textContent=r.outcome==='accepted'?'Instalando…':'Instalación cancelada.'}catch(e){}bip=null;$('#bInstall').hidden=true};
+const UA=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(UA),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function renderHow(){const me=isIOS?'ios':isAndroid?'and':'pc';const items=[
+ ['ios','iPhone o iPad','Abre el enlace del juego en Safari, toca Compartir y elige «Agregar a pantalla de inicio».'],
+ ['and','Android','Abre el enlace del juego en Chrome, toca el menú ⋮ y elige «Instalar app» o «Agregar a pantalla principal».'],
+ ['pc','Computadora','En Chrome o Edge usa el ícono de instalar en la barra de direcciones, o el menú › «Guardar y compartir» › «Instalar». También puedes descargar el archivo .html y abrirlo con doble clic.']];
+ items.sort((p,q)=>(q[0]===me)-(p[0]===me));const h=$('#how');h.innerHTML='';for(const[id,t,d]of items){const el=document.createElement('div');if(id===me)el.className='me';const b=document.createElement('b');b.textContent=t;if(id===me){const em=document.createElement('em');em.textContent='tu dispositivo';b.appendChild(em)}el.appendChild(b);el.appendChild(document.createTextNode(d));h.appendChild(el)}
+ if(standalone){const el=document.createElement('div');el.className='me';el.textContent='Ya estás jugando desde la app instalada.';h.prepend(el)}}
+renderHow();
+let capP=null;const cap=name=>{try{return window.claude&&window.claude.use?window.claude.use(name):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+async function getSource(){try{const r=await fetch(location.href.split('#')[0],{cache:'force-cache'});if(r.ok){const t=await r.text();if(t.includes('Luz de Escarcha')&&t.includes('importmap'))return t}}catch(e){}return SRC}
+$('#bDl').onclick=async()=>{const msg=$('#dlMsg');msg.textContent='Preparando el archivo…';const src=await getSource();if(!src){msg.textContent='No se pudo preparar el archivo en este navegador.';return}
+ const name='Luz de Escarcha.html';const dl=await Promise.race([cap('downloads'),wait(4000).then(()=>null)]);
+ if(dl&&dl.save){try{await dl.save({filename:name,data:src});msg.textContent='Descargado. Ábrelo con tu navegador, o súbelo a tu sitio para jugar desde un enlace.'}catch(e){const c=e&&e.code;msg.textContent=c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Espera un momento e inténtalo de nuevo.':c==='host_unavailable'?'Esta app no puede guardar archivos: abre el juego en un navegador o en una computadora.':'No se pudo descargar aquí.'}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([src],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);msg.textContent='Descarga iniciada.'}catch(e){msg.textContent='No se pudo descargar aquí.'}};
+let desk=null;
+async function refreshInstall(){if(!desk)desk=await Promise.race([cap('desktop'),wait(3000).then(()=>null)]);const b=$('#bDesk');if(!desk||!desk.install){b.hidden=true;return}
+ try{const st=await desk.install.state();if(st==='available'){b.hidden=false;b.textContent='Instalar en esta computadora';b.onclick=async()=>{const r=await desk.install.request().catch(()=>'failed');$('#dlMsg').textContent=r==='installed'?'Instalando la app de escritorio…':r==='cancelled'?'Instalación cancelada.':'No se pudo instalar aquí.';refreshInstall()}}
+  else if(st==='installed'&&desk.install.open){b.hidden=false;b.textContent='Abrir app instalada';b.onclick=()=>desk.install.open().catch(()=>{})}else b.hidden=true}catch(e){b.hidden=true}}
+cap('desktop').then(d=>{desk=d;if(d&&d.app&&d.app.dock)d.app.dock.setIcon(drawIcon(256)).catch(()=>{});refreshInstall()});
+
 /* ================= BOOT ================= */
 rebuildPlayer(S.look);updWallet();
 enterWorld('lobby');resize();
 requestAnimationFrame(frame);
 const go=$('#go');go.disabled=false;go.textContent='Comenzar';
-go.addEventListener('click',()=>{sfx.init();sfx.ambient(W.amb);started=true;$('#start').style.display='none';bigTitle(W.title,W.sub)});
+go.addEventListener('click',()=>{sfx.init();sfx.setOn(SET.fx);music.init();sfx.ambient(W.amb);music.play(W.amb);started=true;$('#start').style.display='none';bigTitle(W.title,W.sub)});
 window.__game={P,S,get W(){return W},travel,openCloset,closeCloset,stroke,boardBoat,findWater,lightSet};
 </script>
 </body>
