@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Luz de Escarcha</title>
 <meta name="claude:search" content="Juego 3D de navegador estilo pixel art low poly, inspirado en juegos de exploración tranquila. Un gatito o conejito recorre una isla nevada con el mar congelado y reflejante, se cambia de ropa en un vestidor y cruza portales. El primer portal lleva a un bosque nocturno cálido de árboles gigantes con un lago serpenteante, velas para encender, lámparas como moneda y un barco de remos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,11 +55,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 #help h4{margin:0 0 6px;font-size:17px}#help p{margin:4px 0}
 #help kbd{background:var(--ink);color:var(--paper);padding:0 6px;border-radius:3px;font:inherit;font-size:13px}
 </style>
+<style>
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--js:clamp(96px,28vmin,140px);--tb:clamp(50px,14vmin,68px)}
+#hud{padding:max(10px,var(--st)) max(12px,var(--sr)) 0 max(12px,var(--sl))}
+.rcol{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#tools{position:static;pointer-events:auto}
+#prompt{pointer-events:auto;cursor:pointer;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+#help{top:auto;bottom:calc(16px + var(--sb));right:max(12px,var(--sr));max-height:calc(100% - 140px);overflow:auto;z-index:5}
+#boatHud{bottom:calc(18px + var(--sb))}
+body.touch #boatHud{display:none!important}
+body.touch .konly,body:not(.touch) .tonly{display:none}
+body.closet #touch,body.closet #prompt,body.closet #help,body.closet #tools{display:none!important}
+#start{overflow:auto}
+@media (max-width:560px){#place b{font-size:16px}#place span{font-size:12px}#wallet{flex-direction:column;align-items:flex-end;gap:4px}.w{padding:4px 8px;font-size:13px}.bar{width:34px}#tools button{padding:5px 8px;font-size:13px;min-height:32px}.lab{font-size:13px}.lab small{font-size:11px}#toast{top:auto;bottom:calc(var(--tb)*2.6 + 90px + var(--sb));font-size:14px}}
+@media (max-height:500px){#place b{font-size:16px}#place span{font-size:12px}.w{padding:4px 8px;font-size:13px}#tools button{padding:4px 8px;font-size:13px;min-height:30px}#toast{top:52px;font-size:14px}#big{top:18%}#big span{font-size:15px}#start h1{font-size:40px}#start p{font-size:15px;margin-bottom:12px}.lab{font-size:13px}}
+</style>
 <canvas id="c"></canvas>
 <div id="labels"></div>
 <div id="hud">
   <div id="place"><b id="placeName">Luz de Escarcha</b><span id="placeSub"></span></div>
-  <div id="wallet">
+  <div class="rcol"><div id="wallet">
     <div class="w" id="wFire" title="Fueguitos: junta 10 para formar una lámpara">
       <svg viewBox="0 0 10 10"><path fill="#ff9a3c" d="M4 0h2v2h1v1h1v3h1v3H8v1H2V9H1V6h1V3h1V2h1z"/><path fill="#ffd36b" d="M4 4h2v1h1v3H3V5h1z"/><path fill="#fff6d0" d="M4 6h2v2H4z"/></svg>
       <div class="bar"><i id="fireBar"></i></div><span id="fireTxt">0/10</span>
@@ -69,18 +84,20 @@ button{font:inherit;color:inherit;cursor:pointer}
       <span id="lampTxt">0</span>
     </div>
   </div>
+  <div id="tools"><button id="bHelp">Ayuda</button><button id="bSound">Sonido: sí</button><button id="bPix">Píxel ×3</button></div></div>
 </div>
-<div id="tools"><button id="bHelp">Controles</button><button id="bSound">Sonido: sí</button><button id="bPix">Píxel ×3</button></div>
+
 <div id="help">
   <h4>Controles</h4>
-  <p><kbd>W A S D</kbd> caminar · <kbd>Shift</kbd> correr</p>
+  <div class="tonly"><p>Joystick para caminar. Arrastra la pantalla para girar la cámara y pellizca para acercar.</p><p><b>Saltar</b>: con capa, vuelve a tocar en el aire para volar y mantén para planear.</p><p><b>Acción</b> o toca el letrero de abajo: vestidor, velas y barco. <b>Tocar</b> hace sonar tu instrumento.</p><p>En el barco: <b>Remo izq</b>, <b>Remo der</b>, <b>Ambos</b>, <b>Frenar</b> y <b>Acción</b> para bajar.</p></div>
+  <div class="konly"><p><kbd>W A S D</kbd> caminar · <kbd>Shift</kbd> correr</p>
   <p><kbd>Espacio</kbd> saltar · con capa, vuelve a pulsar para volar y mantén para planear</p>
   <p><kbd>E</kbd> acción: vestidor, velas, barco</p>
   <p><kbd>F</kbd> tocar instrumento · <kbd>1</kbd>–<kbd>8</kbd> notas</p>
   <p>Arrastra con el ratón para girar la cámara, rueda para acercar.</p>
   <h4 style="margin-top:10px">En el barco</h4>
   <p><kbd>A</kbd> remo izquierdo · <kbd>D</kbd> remo derecho · <kbd>W</kbd> ambos remos · <kbd>S</kbd> frenar · <kbd>E</kbd> bajar</p>
-  <p>Cada pulsación es una remada: alterna para ir recto.</p>
+  <p>Cada pulsación es una remada: alterna para ir recto.</p></div>
 </div>
 <div id="prompt"></div>
 <div id="toast"></div>
@@ -114,7 +131,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #buy button{background:var(--glow);color:var(--ink);border:0;border-radius:4px;padding:8px 14px;min-height:44px;font-weight:600}
 #buy button:disabled{opacity:.45;cursor:default}
 .chint{font-size:13px;color:#7a6a80;padding:6px 16px 12px}
-@media (max-width:700px){#closet{top:auto;height:56vh;width:100vw;box-shadow:0 -4px 0 rgba(0,0,0,.2)}.chd h2{font-size:22px}}
+#closet{padding-right:var(--sr);padding-bottom:var(--sb)}
+@media (max-width:700px){#closet{top:auto;height:56vh;height:56dvh;width:100vw;box-shadow:0 -4px 0 rgba(0,0,0,.2)}.chd{padding:10px 12px 6px}.chd h2{font-size:22px}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.it{min-height:76px;padding:7px}.chint{padding:4px 14px 8px;font-size:12px}}
+@media (max-height:500px) and (min-width:480px){#closet{top:0;bottom:0;left:auto;height:auto;width:min(52vw,420px);box-shadow:-4px 0 0 rgba(0,0,0,.2)}.chd{padding:8px 12px 4px}.chd h2{font-size:20px}#cClose{min-height:38px;padding:6px 12px}.tab{min-height:36px;padding:6px 9px;font-size:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.it{min-height:66px;padding:6px}.chint{display:none}#buy{padding:8px 12px}}
 </style>
 <div id="closet">
   <div class="chd"><h2>Vestidor</h2><div class="lm"><svg viewBox="0 0 10 10"><path fill="#6b4a35" d="M3 0h4v1H3zM2 1h6v1H2zM2 8h6v2H2z"/><path fill="#f6e2b0" d="M2 2h6v6H2z"/><path fill="#ffb347" d="M4 3h2v1h1v3H3V4h1z"/></svg><span id="cLamps">0</span></div><button id="cClose">Listo</button></div>
@@ -126,17 +145,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 #touch{position:fixed;inset:auto 0 0 0;height:0;display:none}
-#joy{position:fixed;left:22px;bottom:28px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);touch-action:none}
-#joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
-.tb{position:fixed;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(28,29,51,.6);color:#fff;font-size:13px;touch-action:none}
-#tJump{right:22px;bottom:30px}#tAct{right:96px;bottom:60px}#tPlay{right:30px;bottom:104px}
-#tRowL{left:22px;bottom:30px;display:none}#tRowR{right:22px;bottom:30px;display:none}#tRowB{right:96px;bottom:110px;display:none}
-.boating #tRowL,.boating #tRowR,.boating #tRowB{display:block}.boating #joy,.boating #tJump,.boating #tPlay{display:none}
+body.touch #touch{display:block}
+#joy{position:fixed;left:calc(18px + var(--sl));bottom:calc(20px + var(--sb));width:var(--js);height:var(--js);border-radius:50%;background:rgba(28,29,51,.32);border:2px solid rgba(255,255,255,.6);touch-action:none}
+#joy i{position:absolute;left:calc(50% - 24px);top:calc(50% - 24px);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 0 rgba(28,29,51,.35)}
+.tb{position:fixed;width:var(--tb);height:var(--tb);border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(28,29,51,.6);color:#fff;font-size:12px;line-height:1.1;padding:2px;touch-action:none}
+.tb:active{background:rgba(255,199,107,.55)}
+#tJump{right:calc(16px + var(--sr));bottom:calc(20px + var(--sb));width:calc(var(--tb)*1.2);height:calc(var(--tb)*1.2);font-size:14px}
+#tAct{right:calc(26px + var(--tb)*1.2 + var(--sr));bottom:calc(22px + var(--sb))}
+#tPlay{right:calc(22px + var(--sr));bottom:calc(32px + var(--tb)*1.2 + var(--sb))}
+#tRowL,#tRowR,#tRowB,#tRowS{display:none;width:calc(var(--tb)*1.25);height:calc(var(--tb)*1.25);font-size:13px}
+#tRowL{left:calc(16px + var(--sl));bottom:calc(20px + var(--sb))}
+#tRowB{left:calc(16px + var(--sl));bottom:calc(32px + var(--tb)*1.25 + var(--sb))}
+#tRowR{right:calc(16px + var(--sr));bottom:calc(20px + var(--sb))}
+#tRowS{right:calc(28px + var(--tb)*1.25 + var(--sr));bottom:calc(20px + var(--sb));width:var(--tb);height:var(--tb)}
+.boating #tRowL,.boating #tRowR,.boating #tRowB,.boating #tRowS{display:block}.boating #joy,.boating #tJump,.boating #tPlay{display:none}
+.boating #tAct{right:calc(16px + var(--sr));bottom:calc(32px + var(--tb)*1.25 + var(--sb))}
+body.touch #prompt{bottom:calc(var(--tb)*2.6 + 40px + var(--sb))}
+@media (max-height:500px){body.touch #prompt{bottom:auto;top:calc(54px + var(--st))}}
 </style>
 <div id="touch">
   <div id="joy"><i></i></div>
   <button class="tb" id="tJump">Saltar</button><button class="tb" id="tAct">Acción</button><button class="tb" id="tPlay">Tocar</button>
-  <button class="tb" id="tRowL">Remo izq</button><button class="tb" id="tRowR">Remo der</button><button class="tb" id="tRowB">Ambos</button>
+  <button class="tb" id="tRowL">Remo izq</button><button class="tb" id="tRowR">Remo der</button><button class="tb" id="tRowB">Ambos</button><button class="tb" id="tRowS">Frenar</button>
 </div>
 
 <style>
@@ -153,7 +183,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h1>Luz de Escarcha</h1>
   <p>Un pequeño viajero despierta en una isla nevada rodeada de mar congelado. Vístete a tu gusto, cruza el portal del bosque y enciende velas para formar lámparas.</p>
   <button id="go" disabled>Cargando…</button>
-  <small>Teclado y ratón, o controles táctiles en móvil. Pulsa «Controles» en el juego para ver la ayuda.</small>
+  <small>Teclado y ratón, o controles táctiles en móvil. Pulsa «Ayuda» en el juego para ver los controles.</small>
   <div id="err">No se pudo iniciar WebGL en este navegador.</div>
 </div></div>
 <div id="fade"></div>
@@ -338,8 +368,8 @@ try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'hi
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.shadowMap.autoUpdate=false;renderer.setClearColor('#0d0f1c');
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,2000);camera.layers.enable(1);
 let PIX=3;const reflectors=[];
-function resize(){const dpr=Math.min(window.devicePixelRatio||1,3);renderer.setPixelRatio(dpr/PIX);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const sz=new THREE.Vector2();renderer.getDrawingBufferSize(sz);for(const r of reflectors)r.getRenderTarget().setSize(Math.max(64,sz.x|0),Math.max(64,sz.y|0));const sc=sz.y/(2*Math.tan(camera.fov*Math.PI/360));for(const g of allGlows)g.mat.uniforms.uScale.value=sc}
-addEventListener('resize',resize);
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,3),asp=innerWidth/innerHeight;camera.fov=asp<.75?68:asp<1?62:55;renderer.setPixelRatio(dpr/PIX);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=asp;viewSet=false;camera.clearViewOffset();camera.updateProjectionMatrix();const sz=new THREE.Vector2();renderer.getDrawingBufferSize(sz);for(const r of reflectors)r.getRenderTarget().setSize(Math.max(64,sz.x|0),Math.max(64,sz.y|0));const sc=sz.y/(2*Math.tan(camera.fov*Math.PI/360));for(const g of allGlows)g.mat.uniforms.uScale.value=sc}
+let viewSet=false;addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 function addReflector(geo,opts){const r=new Reflector(geo,Object.assign({clipBias:.003,textureWidth:512,textureHeight:512,multisample:0},opts));reflectors.push(r);return r}
 function makeSun(S,col,int,off){const sun=new THREE.DirectionalLight(col,int);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const c=sun.shadow.camera;c.left=c.bottom=-24;c.right=c.top=24;c.near=1;c.far=160;sun.shadow.bias=-.0015;S.add(sun,sun.target);sun.userData.off=off;return sun}
 
@@ -684,7 +714,7 @@ function buildBoat(){const g=new THREE.Group(),hg=new THREE.BoxGeometry(1.25,.5,
  return{g,oars,x:0,z:0,h:0,speed:0,ang:0,cool:{L:0,R:0},an:{L:0,R:0},placed:false}}
 function findWater(x,z){let best=null,bd=1e9;for(const r of [1.6,2.6,3.6,4.6])for(let k=0;k<16;k++){const a=k/16*TAU,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(W.waterH(X,Z)<-.9){const ok=[0,1,2,3].every(j=>{const b=j/4*TAU;return W.waterH(X+Math.cos(b)*1.4,Z+Math.sin(b)*1.4)<-.55});if(ok&&r<bd){bd=r;best={x:X,z:Z}}}}return best}
 function findLand(x,z){let best=null,bd=1e9;for(const r of [1.8,2.6,3.4])for(let k=0;k<16;k++){const a=k/16*TAU,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,h=W.heightAt(X,Z);if(h>.05&&r<bd&&!W.colliders.some(c=>Math.hypot(X-c.x,Z-c.z)<c.r+.3)){bd=r;best={x:X,z:Z}}}return best}
-function boardBoat(wp){const B=W.boat;if(!B.placed||Math.hypot(B.x-P.pos.x,B.z-P.pos.z)>7){B.x=wp.x;B.z=wp.z;B.h=Math.atan2(cx(wp.z-2)-cx(wp.z),-2);B.placed=true}B.speed=0;B.ang=0;B.g.visible=true;P.boat=B;P.vel.set(0,0,0);document.body.classList.add('boating');$('#boatHud').style.display='flex';sfx.splash();toast('Rema con A y D (o W para ambos remos)')}
+function boardBoat(wp){const B=W.boat;if(!B.placed||Math.hypot(B.x-P.pos.x,B.z-P.pos.z)>7){B.x=wp.x;B.z=wp.z;B.h=Math.atan2(cx(wp.z-2)-cx(wp.z),-2);B.placed=true}B.speed=0;B.ang=0;B.g.visible=true;P.boat=B;P.vel.set(0,0,0);document.body.classList.add('boating');$('#boatHud').style.display='flex';sfx.splash();toast(coarse?'Rema con «Remo izq» y «Remo der», o «Ambos»':'Rema con A y D (o W para ambos remos)')}
 function leaveBoat(lp){P.boat=null;P.pos.set(lp.x,W.heightAt(lp.x,lp.z),lp.z);P.vy=0;document.body.classList.remove('boating');$('#boatHud').style.display='none';sfx.splash()}
 function stroke(side){const B=P.boat;if(!B)return;if(side==='back'){B.speed=Math.max(-2.2,B.speed-1.4);B.an.L=B.an.R=-1;sfx.noise(.3,500,.7,.1);return}
  const sides=side==='both'?['L','R']:[side];if(sides.some(s=>B.cool[s]>0))return;for(const s of sides){B.cool[s]=.42;B.an[s]=1}
@@ -705,8 +735,8 @@ function updBoat(dt,t){const B=P.boat;B.speed*=Math.exp(-.5*dt);B.ang*=Math.exp(
 /* ================= CLOSET ================= */
 const TABS=[['especie','Especie',[['especie','Especie']]],['pelaje','Pelaje',[['pelaje','Color de pelaje']]],['cara','Cara',[['cara','Expresión'],['ojos','Color de ojos']]],['cabello','Cabello',[['cabello','Peinado'],['pelo','Color de cabello']]],['gorros','Gorros',[['gorros','Gorros y accesorios']]],['ropa','Ropa',[['ropa','Conjuntos: camisa con falda, pantalón o vestido']]],['capas','Capas',[['capas','Capas (con capa puedes volar y planear)']]],['zapatos','Zapatos',[['zapatos','Zapatos']]],['instrumentos','Instrumentos',[['instrumentos','Instrumentos y barco']]]];
 let closetOn=false,curTab='ropa',preview=null,lastPick=null;
-function openCloset(tab){if(closetOn)return;closetOn=true;preview={...S.look};if(tab)curTab=tab;lastPick=null;$('#closet').classList.add('on');renderCloset();sfx.tone(523,.2,'triangle',.06);sfx.tone(784,.3,'triangle',.05,.1);$('#prompt').style.display='none'}
-function closeCloset(){if(!closetOn)return;closetOn=false;let rev=false;for(const k in preview)if(!owns(k,preview[k])){preview[k]=S.look[k];rev=true}S.look={...preview};save();rebuildPlayer(S.look);$('#closet').classList.remove('on');if(rev)toast('Se quitaron las prendas que no compraste.')}
+function openCloset(tab){if(closetOn)return;closetOn=true;preview={...S.look};if(tab)curTab=tab;lastPick=null;$('#closet').classList.add('on');document.body.classList.add('closet');renderCloset();sfx.tone(523,.2,'triangle',.06);sfx.tone(784,.3,'triangle',.05,.1);$('#prompt').style.display='none'}
+function closeCloset(){if(!closetOn)return;closetOn=false;let rev=false;for(const k in preview)if(!owns(k,preview[k])){preview[k]=S.look[k];rev=true}S.look={...preview};save();rebuildPlayer(S.look);$('#closet').classList.remove('on');document.body.classList.remove('closet');if(rev)toast('Se quitaron las prendas que no compraste.')}
 function renderCloset(){
  $('#cTabs').innerHTML=TABS.map(([id,n])=>`<button class="tab${id===curTab?' on':''}" data-t="${id}">${n}</button>`).join('');
  const T=TABS.find(t=>t[0]===curTab);
@@ -734,17 +764,20 @@ let curAct=null;
 function action(){if(curAct)curAct.act()}
 // camera drag
 const cam={yaw:0,pitch:.32,dist:7.5,dragId:null,lx:0,ly:0,lastDrag:-9};
-canvas.addEventListener('pointerdown',e=>{if(cam.dragId!==null)return;cam.dragId=e.pointerId;cam.lx=e.clientX;cam.ly=e.clientY;try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
-canvas.addEventListener('pointermove',e=>{if(e.pointerId!==cam.dragId)return;const dx=e.clientX-cam.lx,dy=e.clientY-cam.ly;cam.lx=e.clientX;cam.ly=e.clientY;if(closetOn){P.face+=dx*.012;return}cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.005,-.1,1.25);cam.lastDrag=clock});
-const endDrag=e=>{if(e.pointerId===cam.dragId)cam.dragId=null};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+const ptrs=new Map();let pinch=0;
+canvas.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}if(cam.dragId!==null)return;cam.dragId=e.pointerId;cam.lx=e.clientX;cam.ly=e.clientY});
+canvas.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&d>0&&!closetOn)cam.dist=clamp(cam.dist*pinch/d,3.2,15);pinch=d;cam.lx=e.clientX;cam.ly=e.clientY;return}if(e.pointerId!==cam.dragId)return;const dx=e.clientX-cam.lx,dy=e.clientY-cam.ly;cam.lx=e.clientX;cam.ly=e.clientY;if(closetOn){P.face+=dx*.012;return}cam.yaw-=dx*.006;cam.pitch=clamp(cam.pitch+dy*.005,-.1,1.25);cam.lastDrag=clock});
+const endDrag=e=>{ptrs.delete(e.pointerId);pinch=0;if(e.pointerId===cam.dragId){cam.dragId=null;const n=[...ptrs.entries()][0];if(n){cam.dragId=n[0];cam.lx=n[1].x;cam.ly=n[1].y}}};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 canvas.addEventListener('wheel',e=>{cam.dist=clamp(cam.dist+e.deltaY*.006,3.2,15);e.preventDefault()},{passive:false});
 // touch
-const coarse=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
-if(coarse){$('#touch').style.display='block';$('#prompt').style.bottom='190px'}
-{const J=$('#joy'),K=J.firstElementChild;let id=null;const mv=e=>{const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/50,y=(e.clientY-r.top-r.height/2)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=-y;K.style.transform=`translate(${x*36}px,${y*36}px)`};
+let coarse=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+const setTouch=v=>{coarse=v;document.body.classList.toggle('touch',v)};setTouch(coarse);
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!coarse)setTouch(true);else if(e.pointerType==='mouse'&&coarse&&!matchMedia('(pointer:coarse)').matches)setTouch(false)},true);
+$('#prompt').addEventListener('click',()=>{if(started&&!closetOn)action()});
+{const J=$('#joy'),K=J.firstElementChild;let id=null;const mv=e=>{const r=J.getBoundingClientRect();const R=r.width*.4;let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=-y;K.style.transform=`translate(${x*R*.75}px,${y*R*.75}px)`};
  J.addEventListener('pointerdown',e=>{id=e.pointerId;J.setPointerCapture(id);mv(e);e.stopPropagation()});J.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const up=e=>{if(e.pointerId!==id)return;id=null;joy.x=joy.y=0;K.style.transform=''};J.addEventListener('pointerup',up);J.addEventListener('pointercancel',up);
  const tb=(sel,dn,upf)=>{const b=$(sel);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)dn()});b.addEventListener('pointerup',()=>upf&&upf());b.addEventListener('pointercancel',()=>upf&&upf())};
- tb('#tJump',()=>{P.jumpQ=true;keys[' ']=true},()=>{keys[' ']=false});tb('#tAct',()=>closetOn?closeCloset():action());tb('#tPlay',()=>playInst());tb('#tRowL',()=>stroke('L'));tb('#tRowR',()=>stroke('R'));tb('#tRowB',()=>stroke('both'))}
+ tb('#tJump',()=>{P.jumpQ=true;keys[' ']=true},()=>{keys[' ']=false});tb('#tAct',()=>closetOn?closeCloset():action());tb('#tPlay',()=>playInst());tb('#tRowL',()=>stroke('L'));tb('#tRowR',()=>stroke('R'));tb('#tRowB',()=>stroke('both'));tb('#tRowS',()=>stroke('back'))}
 function toggleHelp(){const h=$('#help');h.style.display=h.style.display==='block'?'none':'block'}
 function toggleSound(){sfx.setOn(!sfx.on);$('#bSound').textContent='Sonido: '+(sfx.on?'sí':'no')}
 function cyclePix(){PIX=PIX===3?4:PIX===4?2:PIX===2?1:3;resize();$('#bPix').textContent=PIX===1?'Píxel: no':'Píxel ×'+PIX;toast(PIX===1?'Resolución completa':'Tamaño de píxel ×'+PIX)}
@@ -789,10 +822,12 @@ function updInteract(){if(closetOn||fading){curAct=null;$('#prompt').style.displ
  curAct=best;const pr=$('#prompt');if(best){pr.innerHTML=`<kbd>${coarse?'Acción':'E'}</kbd>`;pr.appendChild(document.createTextNode(best.label));pr.style.display='block'}else pr.style.display='none'}
 let snapCam=true;const _t=new V3(),_p=new V3();
 function updCamera(dt){
- if(closetOn){const f=new V3(Math.sin(P.face),0,Math.cos(P.face));_p.copy(P.pos).addScaledVector(f,3.3).add(new V3(0,1.05,0));_t.copy(P.pos).add(new V3(0,.8,0));const right=new V3().crossVectors(_t.clone().sub(_p).normalize(),new V3(0,1,0));if(innerWidth>700){_p.addScaledVector(right,.95);_t.addScaledVector(right,.95)}else{_p.y-=.75;_t.y-=.75;_p.addScaledVector(f,.6)}}
- else{if(P.boat&&clock-cam.lastDrag>1.5)cam.yaw=angLerp(cam.yaw,P.boat.h+Math.PI,1-Math.exp(-1.5*dt));const d=P.boat?Math.max(cam.dist,7.5):cam.dist;_t.copy(P.pos).add(new V3(0,P.boat?1:1.15,0));_p.set(_t.x+Math.sin(cam.yaw)*Math.cos(cam.pitch)*d,_t.y+Math.sin(cam.pitch)*d,_t.z+Math.cos(cam.yaw)*Math.cos(cam.pitch)*d);const gh=W.heightAt(_p.x,_p.z)+.5;if(_p.y<gh)_p.y=gh;if(W.name==='lobby'&&_p.y<.4)_p.y=.4}
+ applyView();
+ if(closetOn){const f=new V3(Math.sin(P.face),0,Math.cos(P.face)),D=innerWidth<innerHeight?6.4:3.4;_p.copy(P.pos).addScaledVector(f,D).add(new V3(0,1.05,0));_t.copy(P.pos).add(new V3(0,.8,0))}
+ else{if(P.boat&&clock-cam.lastDrag>1.5)cam.yaw=angLerp(cam.yaw,P.boat.h+Math.PI,1-Math.exp(-1.5*dt));const pd=innerWidth<innerHeight?1.25:1,d=(P.boat?Math.max(cam.dist,7.5):cam.dist)*pd;_t.copy(P.pos).add(new V3(0,P.boat?1:1.15,0));_p.set(_t.x+Math.sin(cam.yaw)*Math.cos(cam.pitch)*d,_t.y+Math.sin(cam.pitch)*d,_t.z+Math.cos(cam.yaw)*Math.cos(cam.pitch)*d);const gh=W.heightAt(_p.x,_p.z)+.5;if(_p.y<gh)_p.y=gh;if(W.name==='lobby'&&_p.y<.4)_p.y=.4}
  if(snapCam){camera.position.copy(_p);camera.userData.t=_t.clone();snapCam=false}else{camera.position.lerp(_p,1-Math.exp(-9*dt));camera.userData.t.lerp(_t,1-Math.exp(-12*dt))}camera.lookAt(camera.userData.t);
  W.sky.position.copy(camera.position);const so=W.sun.userData.off;W.sun.position.set(P.pos.x+so.x,P.pos.y+so.y,P.pos.z+so.z);W.sun.target.position.copy(P.pos)}
+function applyView(){const w=innerWidth,h=innerHeight;if(closetOn){const r=$('#closet').getBoundingClientRect();let fw=w,fh=h,x=0,y=0;if(r.top>4){fh=h+r.height;y=r.height}else{fw=w+r.width;x=r.width}camera.aspect=fw/fh;camera.setViewOffset(fw,fh,x,y,w,h);viewSet=true}else if(viewSet){camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix();viewSet=false}}
 const _v=new V3();
 function updLabels(){const w=innerWidth,h=innerHeight;for(const l of W.labels){_v.copy(l.pos).project(camera);const d=camera.position.distanceTo(l.pos);if(_v.z>1||d>l.max||Math.abs(_v.x)>1.2||Math.abs(_v.y)>1.2||(l.hideIfSay&&W.say&&W.say.t>0)){l.el.style.display='none';continue}l.el.style.display='block';l.el.style.transform=`translate(${(_v.x*.5+.5)*w}px,${(-_v.y*.5+.5)*h}px) translate(-50%,-100%)`;if(!l.el.classList.contains('say'))l.el.style.opacity=clamp((l.max-d)/8,0,1)}}
 let last=performance.now();
